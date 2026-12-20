@@ -257,9 +257,8 @@ export async function getCombinedBlogPosts(): Promise<BlogPost[]> {
   return [...manual, ...autoOnly].sort((a, b) => {
     const ad = a.published_at ?? a.created_at;
     const bd = b.published_at ?? b.created_at;
-    if (!ad) return 1;
-    if (!bd) return -1;
-    return new Date(bd).getTime() - new Date(ad).getTime();
+    const byDate = (bd ? Date.parse(bd) : 0) - (ad ? Date.parse(ad) : 0);
+    return byDate || a.slug.localeCompare(b.slug);
   });
 }
 

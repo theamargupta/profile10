@@ -11,6 +11,7 @@ import {
 import { ReadNext } from "@/components/dom/read-next";
 import { YouTubeEmbed } from "@/components/dom/youtube-embed";
 import { AuthorBio } from "@/components/dom/author-bio";
+import { articleBody, readNext } from "@/lib/seo/read-next";
 import { SITE_FEEDS } from "@/lib/seo/section-metadata";
 
 export const revalidate = 3600;
@@ -87,7 +88,7 @@ export default async function BlogPostPage({ params }: Props) {
 
   if (!post) notFound();
 
-  const readNextPosts = allPosts.filter((p) => p.slug !== slug).slice(0, 3);
+  const readNextPosts = readNext(allPosts, slug);
   const tags = post.blog_post_tags.map((t) => t.blog_tags);
   const publishedDate = formatPublishedDate(post.published_at);
 
@@ -189,7 +190,7 @@ export default async function BlogPostPage({ params }: Props) {
           {post.content ? (
             <article
               className={proseClassName}
-              dangerouslySetInnerHTML={{ __html: post.content }}
+              dangerouslySetInnerHTML={{ __html: articleBody(post.content, post.title) }}
             />
           ) : (
             <p className="text-center text-[var(--color-fg-2)]">
