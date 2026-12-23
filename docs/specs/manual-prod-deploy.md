@@ -23,6 +23,8 @@ Build CPU Minutes count against the team admin already cut on 2026-10-13. Amar a
   the pulled env file and `.vercel/output` however the run ends.
 - `next.config.ts`: `typescript.ignoreBuildErrors` is true only when `VERCEL === "1"`. `vercel build` sets it, so the
   container's own `tsc --noEmit` is the type check. A local `next build` still type-checks.
+- **The Vercel team** is `amar-guptas-projects-9410d450` since the projects left the team `amargupta`. With the old name every
+  `vercel` call answers "The specified scope does not exist" (read on 24 December 2026). `VERCEL_SCOPE` overrides it.
 - `DEPLOY_SKIP_DOMAIN=1` deploys without assigning the production domain (first run: smoke with `vercel curl`, then
   `vercel promote`). Leader-only.
 
@@ -38,7 +40,7 @@ Build CPU Minutes count against the team admin already cut on 2026-10-13. Amar a
 - **Public variables:** `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` and `NEXT_PUBLIC_SITE_URL` are
   baked into the bundle. All three were Sensitive in production; the leader re-added them `--no-sensitive` on
   2026-10-14, so `vercel pull` returns them. Any that pulls empty refuses the deploy before Docker starts. Re-add with
-  `vercel env add <KEY> production --force --no-sensitive --scope amargupta` (leader-only).
+  `vercel env add <KEY> production --force --no-sensitive --scope amar-guptas-projects-9410d450` (leader-only).
 
 ## Beyond admin (Codex build review, 2026-10-14)
 

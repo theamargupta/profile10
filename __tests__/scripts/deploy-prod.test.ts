@@ -13,13 +13,13 @@ describe('scripts/deploy-prod.sh', () => {
     expect(commandLog()).toEqual([
       // The context is read and the trap set before the pull, so a failed pull leaves no secrets behind.
       'docker context show',
-      'vercel pull --yes --environment=production --scope amargupta',
+      'vercel pull --yes --environment=production --scope amar-guptas-projects-9410d450',
       'colima start -p vercel-build --vm-type vz --vz-rosetta --cpu 6 --memory 8 --disk 40',
       'docker --context colima-vercel-build build --platform linux/amd64 -t profile10-vercel-build scripts/deploy',
       expect.stringContaining('docker --context colima-vercel-build run --rm --platform linux/amd64 --cpus 6 --memory 8g'),
       'colima stop -p vercel-build',
-      expect.stringContaining(`vercel deploy --prebuilt --prod --yes --scope amargupta --archive=tgz --meta gitSha=${sha}`),
-      `vercel api /v6/deployments?projectId=${PROFILE10_PROJECT_ID}&target=production&limit=20 --scope amargupta`,
+      expect.stringContaining(`vercel deploy --prebuilt --prod --yes --scope amar-guptas-projects-9410d450 --archive=tgz --meta gitSha=${sha}`),
+      `vercel api /v6/deployments?projectId=${PROFILE10_PROJECT_ID}&target=production&limit=20 --scope amar-guptas-projects-9410d450`,
       'docker context use default',
     ])
     expect(result.stdout).toContain(`READY ${sha} amargupta-tech-x.vercel.app`)

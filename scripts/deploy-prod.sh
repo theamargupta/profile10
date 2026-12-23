@@ -24,6 +24,7 @@ fi
 # A copied or stale project.json would point pull and deploy at another project in the same scope (Codex review,
 # 2026-10-14). The id is the main checkout's, read 2026-10-14.
 expected_project_id="prj_7ria9GQtYG9IaFjHMhraVGbnQMW9"
+vercel_scope="${VERCEL_SCOPE:-amar-guptas-projects-9410d450}"
 linked_project_id="$(jq -r .projectId .vercel/project.json)"
 if [[ "$linked_project_id" != "$expected_project_id" ]]; then
   echo "deploy-prod: refused — .vercel/project.json links $linked_project_id, not profile10 ($expected_project_id)" >&2
@@ -59,7 +60,7 @@ cleanup() {
 previous_docker_context="$(docker context show)"
 trap cleanup EXIT
 step_started="$(date +%s)"
-vercel pull --yes --environment=production --scope amargupta
+vercel pull --yes --environment=production --scope "$vercel_scope"
 echo "deploy-prod: pull completed in $(( $(date +%s) - step_started ))s"
 
 # A NEXT_PUBLIC_* value is inlined at build time, and a Sensitive variable pulls empty ("cannot be read back",
@@ -70,7 +71,7 @@ echo "deploy-prod: pull completed in $(( $(date +%s) - step_started ))s"
 empty_public="$(awk -F= '/^NEXT_PUBLIC_[A-Z0-9_]*=("")?$/ { print $1 }' .vercel/.env.production.local)"
 if [[ -n "$empty_public" ]]; then
   echo "deploy-prod: refused — pulled empty (Sensitive on Vercel?): $empty_public" >&2
-  echo "deploy-prod: re-add each with: vercel env add <KEY> production --force --no-sensitive --scope amargupta" >&2
+  echo "deploy-prod: re-add each with: vercel env add <KEY> production --force --no-sensitive --scope $vercel_scope" >&2
   exit 1
 fi
 
@@ -99,7 +100,7 @@ colima stop -p vercel-build
 started_colima=0
 echo "deploy-prod: Docker band in $(( $(date +%s) - step_started ))s"
 
-deploy_args=(deploy --prebuilt --prod --yes --scope amargupta --archive=tgz --meta "gitSha=$sha" --meta githubDeployment=1 --meta githubCommitRef=main)
+deploy_args=(deploy --prebuilt --prod --yes --scope "$vercel_scope" --archive=tgz --meta "gitSha=$sha" --meta githubDeployment=1 --meta githubCommitRef=main)
 if [[ "${DEPLOY_SKIP_DOMAIN:-}" == 1 ]]; then
   deploy_args+=(--skip-domain)
 fi
@@ -110,7 +111,7 @@ echo "deploy-prod: upload completed in $(( $(date +%s) - step_started ))s"
 # stdout is NOT parsed: the docs call it a deployment URL, but agent mode printed JSON on 2026-10-13. Locate the
 # deployment by its SHA instead, then require Vercel's READY state before returning success.
 project_id="$expected_project_id"
-state="$(vercel api "/v6/deployments?projectId=$project_id&target=production&limit=20" --scope amargupta |
+state="$(vercel api "/v6/deployments?projectId=$project_id&target=production&limit=20" --scope "$vercel_scope" |
   jq -r --arg sha "$sha" '[.deployments[] | select(.meta.gitSha == $sha)][0] | "\(.readyState) \(.meta.gitSha) \(.url)"')"
 echo "deploy-prod: readyState/gitSha/url = $state"
 if [[ "$state" != "READY $sha "* ]]; then
