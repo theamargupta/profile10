@@ -113,8 +113,9 @@ export function BlogPostEditor(props: Props) {
           className={inputClass}
         />
         <span className="block text-xs text-foreground/60">
-          Write raw HTML. Tailwind utility classes and inline &lt;style&gt; are
-          allowed. Preview below updates as you type.
+          Write Markdown or raw HTML. Tailwind utility classes and YouTube embeds
+          are kept. The published page drops scripts, &lt;style&gt; blocks and
+          style attributes. Preview below updates as you type.
         </span>
       </label>
 

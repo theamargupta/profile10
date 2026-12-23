@@ -1,4 +1,5 @@
 import { Marked } from "marked";
+import { cleanHtml } from "./clean-html";
 
 const marked = new Marked({ gfm: true, breaks: false });
 
@@ -24,6 +25,6 @@ function unwrapAutoBlog(input: string): string {
 export function mdToHtml(input: string | null | undefined): string {
   if (!input) return "";
   const source = unwrapAutoBlog(input);
-  if (looksLikeHtml(source)) return source;
-  return marked.parse(source, { async: false }) as string;
+  const html = looksLikeHtml(source) ? source : (marked.parse(source, { async: false }) as string);
+  return cleanHtml(html);
 }
