@@ -1,4 +1,10 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Page } from "@playwright/test";
+
+async function openStartPage(page: Page) {
+  await page.goto("/");
+  await page.waitForFunction(() => sessionStorage.getItem("profile.preloader.seen") === "1");
+  await page.evaluate(() => document.fonts.ready.then(() => null));
+}
 
 // Regression guard for the 2026-05-17 mobile hero fix.
 // animated-tagline wraps each word in inline-flex/overflow-hidden, which blocks
@@ -8,8 +14,7 @@ test.describe("hero on mobile", () => {
   test.use({ viewport: { width: 375, height: 812 } });
 
   test("h1 fits inside the viewport", async ({ page }) => {
-    await page.goto("/");
-    await page.waitForTimeout(800);
+    await openStartPage(page);
 
     const data = await page.evaluate(() => {
       const h1 = document.querySelector("h1");
@@ -32,8 +37,7 @@ test.describe("hero on mobile", () => {
   });
 
   test("rotating tagline kicker is not vertically clipped", async ({ page }) => {
-    await page.goto("/");
-    await page.waitForTimeout(800);
+    await openStartPage(page);
 
     // Container wraps the kicker; if h-8 is reintroduced its scrollHeight
     // exceeds clientHeight at 375px (text wraps to 2 lines).
