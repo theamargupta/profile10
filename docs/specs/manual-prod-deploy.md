@@ -13,7 +13,7 @@ Build CPU Minutes count against the team admin already cut on 2026-10-13. Amar a
 
 - `vercel.json`: `"git": { "deploymentEnabled": false }`. A push creates no deployment for any branch.
 - The Vercel project's Ignored Build Step `exit 0` is the second lock. **The leader sets it, never a lane.**
-- Production ships with `bash scripts/deploy-prod.sh`, from a clean checkout whose HEAD is on `origin/main` and which
+- Production shipped with `bash scripts/deploy-prod.sh` until 4 December 2026 (now: "Without Docker" below), from a clean checkout whose HEAD is on `origin/main` and which
   has `.vercel/project.json` (copy it from the main checkout `../profile10`; worktrees do not have one).
 - The script, in order: `vercel pull` (production env) → refuse any empty `NEXT_PUBLIC_*` → `colima start -p
   vercel-build` → build in a `linux/amd64` container (`scripts/deploy/Dockerfile`, `public.ecr.aws/lambda/nodejs:24`
@@ -27,6 +27,26 @@ Build CPU Minutes count against the team admin already cut on 2026-10-13. Amar a
   `vercel` call answers "The specified scope does not exist" (read on 24 December 2026). `VERCEL_SCOPE` overrides it.
 - `DEPLOY_SKIP_DOMAIN=1` deploys without assigning the production domain (first run: smoke with `vercel curl`, then
   `vercel promote`). Leader-only.
+
+## Without Docker: the way since 4 December 2026
+
+Amar, 4 December 2026: no VM and no Docker on this Mac. Colima and Docker are uninstalled, so `scripts/deploy-prod.sh`
+stops at `docker context show`. Until the script is changed, production ships as a build on Vercel from a clean export:
+
+1. The commit is on `origin/main`. `npx tsc --noEmit`, lint, unit tests and page tests are green on it. The type check
+   must run here: on Vercel `next.config.ts` skips it (`VERCEL === "1"`).
+2. Export the commit into an empty folder: `git archive <sha> | tar -x -C <folder>`. So no `.env.local`, no
+   `node_modules` and no uncommitted file goes along. Copy `.vercel/project.json` into it and check its `projectId`
+   (`prj_7ria9GQtYG9IaFjHMhraVGbnQMW9`).
+3. In that folder, without `--prebuilt`:
+   `vercel deploy --prod --skip-domain --yes --scope amar-guptas-projects-9410d450 --meta gitSha=<sha>`.
+   Vercel builds on Linux x64 with the project's own variables, so nothing is pulled to the Mac.
+4. Read the deployment back by `meta.gitSha`: it must be `READY`. Write down the address of the deployment that has the
+   domain now, that is the way back.
+5. Look at the new address. Then `vercel promote <new address>` gives it the domain.
+6. Way back: `vercel promote <old address>`.
+
+It costs Build CPU Minutes of the Vercel team, about one build for each deploy. One deploy for a milestone, as before.
 
 ## What is different from admin
 
